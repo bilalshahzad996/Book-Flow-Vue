@@ -1,6 +1,6 @@
 # BookFlow — Scheduling OS
 
-A multi-tenant scheduling platform for gym owners, clinic admins, and service businesses. Manage bookings from an admin dashboard while customers self-book through a public-facing page — no backend required in demo mode.
+A multi-tenant scheduling platform for gym owners, clinic admins, and service businesses. Manage bookings from an admin dashboard while customers self-book through a public-facing page.
 
 ---
 
@@ -17,18 +17,17 @@ A multi-tenant scheduling platform for gym owners, clinic admins, and service bu
 - **Search / filter** — search bar in the topbar dims non-matching appointments live
 - **Copy booking link** — one-click copy of the customer self-booking URL
 - **Analytics sidebar** — weekly revenue, completion rate %, and top service by volume
-- **Settings** — configure business name, timezone, working hours, slot duration, buffer time between bookings, clock format, and service types; all changes persist in demo mode
+- **Settings** — configure business name, timezone, working hours, slot duration, buffer time between bookings, clock format, and service types
 
 ### Customer Booking Page (`/book/:slug`)
 - Date picker (next 14 days), available time slots, booking details form
-- **Card payment step** — card number, expiry, CVV, name on card with 1.8s processing animation
+- **Card payment step** — card number, expiry, CVV, name on card with processing animation
 - **Add to Calendar** — downloads a `.ics` file on the confirmation screen
-- Works fully without a backend
+- Customer bookings appear on the admin calendar in real time
 
 ### Multi-tenant
-- Switch between **Apex Athletics** and **Westside Dental** from the sidebar
 - Each tenant has its own timezone, working hours, slot increment, buffer, and service list
-- Demo settings persist across page refreshes via `localStorage`
+- Adding a new company automatically generates its booking page at `/book/[company-id]`
 
 ---
 
@@ -53,29 +52,17 @@ npm install
 npm run dev
 ```
 
-The dev server starts at **http://localhost:5173** (or the next available port).
-
 ---
 
 ## All Routes
 
 | Route | Description |
 |-------|-------------|
-| `/login` | Login page with demo entry buttons |
+| `/login` | Sign in with email and password |
 | `/` | Admin dashboard (calendar + sidebar) |
 | `/settings` | Business configuration |
 | `/book/apex-athletics` | Customer booking — Apex Athletics |
 | `/book/dental-clinic` | Customer booking — Westside Dental |
-
----
-
-## Demo Mode
-
-No backend is needed. Click **Apex Athletics** or **Westside Dental** on the login page to enter the admin dashboard immediately.
-
-The customer booking pages at `/book/:slug` also work in demo mode — slots are generated from the same in-memory store the admin calendar uses, so bookings made by customers appear on the admin calendar in real time.
-
-Settings saved in demo mode are written to `localStorage` under the key `bookflow-demo-overrides` and survive page refreshes.
 
 ---
 
@@ -94,14 +81,14 @@ src/
 │   ├── useTimezone.ts         # Tenant-aware time formatting
 │   └── useToast.ts            # Toast notification system
 ├── stores/
-│   ├── authStore.ts           # Authentication state
+│   ├── authStore.ts           # Authentication — POST /api/auth/login
 │   ├── bookingStore.ts        # Appointments, blockouts, slot generation, status
-│   └── tenantStore.ts         # Tenant config, demo overrides, localStorage sync
+│   └── tenantStore.ts         # Tenant config and localStorage persistence
 ├── types/
 │   └── booking.ts             # All domain types (Appointment, TenantConfig, etc.)
 └── views/
     ├── DashboardView.vue      # Admin calendar page
-    ├── LoginView.vue          # Login + demo entry
+    ├── LoginView.vue          # Email + password login
     ├── PublicBookingView.vue  # Customer self-booking page
     └── SettingsView.vue       # Business settings page
 ```
@@ -123,19 +110,13 @@ Cancelled appointments are removed from the collision matrix, freeing their slot
 
 ## Buffer Time
 
-Set a buffer (0 – 30 min) in Settings → **Buffer Between Bookings**. The collision matrix extends each appointment's end time by the buffer, preventing back-to-back bookings without a gap. Westside Dental defaults to 10 min; Apex Athletics to none.
+Set a buffer (0 – 30 min) in Settings → **Buffer Between Bookings**. The collision matrix extends each appointment's end time by the buffer, preventing back-to-back bookings without a gap.
 
 ---
 
 ## Connecting a Backend
 
-Set `VITE_API_BASE_URL` in a `.env` file. When a valid `/api/tenant` response is returned, the app switches from demo mode to API mode automatically — all reads and writes go to the backend.
-
-```env
-VITE_API_BASE_URL=https://your-api.example.com
-```
-
-See `backend/` for a reference Prisma + Express implementation.
+The login page posts to `POST /api/auth/login` and expects `{ user: { id, email, name, tenantId } }` in the response. See `backend/` for a reference Prisma + Express implementation.
 
 ---
 
