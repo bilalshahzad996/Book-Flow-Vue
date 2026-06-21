@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id                String   @id @default(cuid())
+  name              String
+  slug              String   @unique
+  timezone          String
+  workingHoursStart String   @default("09:00")
+  workingHoursEnd   String   @default("17:00")
+  bookingIncrement  Int      @default(30)
+  clockFormat       String   @default("12h")
+  serviceTypes      String   @default("[]")
+  stripeEnabled     Boolean  @default(false)
+  stripePrice       Int?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  appointments    Appointment[]
+  blockoutPeriods BlockoutPeriod[]
+  users           User[]
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String
+  name          String
+  role          String         @default("admin")
+  tenantId      String
+  tenant        Tenant         @relation(fields: [tenantId], references: [id])
+  refreshTokens RefreshToken[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Appointment {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  tenant                Tenant   @relation(fields: [tenantId], references: [id])
+  clientName            String
+  clientEmail           String?
+  clientPhone           String?
+  serviceType           String
+  startTimeUtc          DateTime
+  endTimeUtc            DateTime
+  notes                 String?
+  status                String   @default("confirmed")
+  stripePaymentIntentId String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([tenantId, startTimeUtc])
+}
+
+model BlockoutPeriod {
+  id           String   @id @default(cuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+  label        String
+  startTimeUtc DateTime
+  endTimeUtc   DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([tenantId, startTimeUtc])
+}

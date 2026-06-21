@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+
+html {
+  height: 100%;
+  /* Prevent horizontal overflow on all pages */
+  overflow-x: hidden;
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  /* Allow vertical scroll on pages that need it (settings, login, booking) */
+  overflow-x: hidden;
+}
+
+#app {
+  height: 100%;
+}
+
+/* Prevent iOS tap highlight */
+* { -webkit-tap-highlight-color: transparent; }

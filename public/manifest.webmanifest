@@ -1,0 +1,17 @@
+{
+  "name": "BookFlow",
+  "short_name": "BookFlow",
+  "description": "Scheduling OS for gyms, clinics, and professional services",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111009",
+  "theme_color": "#111009",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
